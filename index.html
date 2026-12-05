@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Meridian — Residences</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#0a1226;color:#fff;font-family:Georgia,"Times New Roman",serif}
+  .track{height:600vh;position:relative}
+  .stage{position:sticky;top:0;height:100vh;overflow:hidden}
+  .layer{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .2s}
+  nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;
+    padding:22px 36px;font:12px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+  nav b{font-weight:600}
+  nav span{opacity:.8;margin-left:28px}
+  .hint{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:20;
+    font:11px system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase;opacity:.8}
+
+  /* ---------- Layer 1: tower ---------- */
+  #L1{background:linear-gradient(#1f6fe0 0%,#2b8cf0 45%,#5fb3ff 70%,#f3b27a 88%);}
+  #scene{position:absolute;inset:0;transform-origin:50% 42%;will-change:transform}
+  .water{position:absolute;left:0;right:0;bottom:0;height:22%;
+    background:linear-gradient(#1b4f9c,#0c2a5c)}
+  .glow{position:absolute;left:0;right:0;bottom:21%;height:5%;
+    background:linear-gradient(transparent,rgba(255,190,110,.55))}
+  .bld{position:absolute;bottom:22%;background:linear-gradient(90deg,#c9d3e0,#8fa1ba);
+    opacity:.92}
+  .bld i{position:absolute;inset:6px;background:repeating-linear-gradient(#2a3f63 0 5px,transparent 5px 12px);opacity:.35}
+  .tower{position:absolute;left:50%;bottom:22%;width:15vw;min-width:150px;height:70vh;
+    transform:translateX(-50%);display:grid;grid-template-columns:repeat(8,1fr);gap:2px;
+    padding:3px;background:#3d6ea8;box-shadow:0 0 60px rgba(255,255,255,.15)}
+  .tower .w{background:linear-gradient(135deg,#9fd0f5,#4b86c2);position:relative;cursor:pointer;
+    transition:transform .5s}
+  .tower .w.lit{background:linear-gradient(135deg,#ffd9a0,#ff9f43);box-shadow:0 0 6px #ffb45e}
+  .tower .w:hover{outline:2px solid #fff;z-index:3}
+  .tower .w.open{transform:translateY(calc(var(--gap,0)*1px))}
+  #tip{position:fixed;z-index:30;pointer-events:none;background:rgba(12,18,34,.88);
+    border:1px solid rgba(255,255,255,.25);padding:10px 14px;font:12px/1.5 system-ui,sans-serif;
+    opacity:0;transition:opacity .15s;min-width:150px;transform:translate(14px,-50%)}
+  #tip b{display:block;font:18px Georgia,serif;margin-bottom:2px}
+  #title{position:absolute;left:6vw;bottom:14vh;max-width:30ch;transition:opacity .3s}
+  #title h1{font-weight:400;font-size:clamp(34px,5vw,72px);line-height:1.02}
+  #title p{margin-top:14px;font:13px/1.6 system-ui,sans-serif;opacity:.85}
+
+  /* ---------- Layer 2: isometric plan ---------- */
+  #L2{background:radial-gradient(circle at 50% 45%,#1c2c66,#0b1330 75%);}
+  .iso-wrap{position:absolute;left:38%;top:52%;perspective:1800px}
+  #plan{position:relative;width:660px;height:320px;margin:-160px 0 0 -330px;
+    transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-38deg);transition:none}
+  .slab{position:absolute;inset:-18px;background:#f6ecdc;box-shadow:10px 10px 0 #cdb99a,0 40px 80px rgba(0,0,0,.6)}
+  .room{position:absolute;border:7px solid #f8f0e2;background:#e8d4b2;
+    box-shadow:5px 5px 0 #bda684;transition:background .25s,transform .25s;cursor:pointer;
+    transform-style:preserve-3d}
+  .room:hover,.room.on{background:#ffd08a;transform:translateZ(14px)}
+  .room em{position:absolute;left:6px;top:4px;font:10px system-ui,sans-serif;font-style:normal;
+    color:#6b5638;letter-spacing:.12em;text-transform:uppercase;transform:translateZ(1px)}
+  .f{position:absolute;background:#fbf4e7;border-radius:4px;box-shadow:3px 3px 0 #a99274;transform:translateZ(9px)}
+  .f.dark{background:#6a553c}.f.round{border-radius:50%}.f.sofa{background:#fff;border-radius:22px}
+  .f.green{background:#7da67a;border-radius:50%}
+  #info{position:absolute;right:5vw;top:50%;transform:translateY(-50%);width:260px;
+    background:rgba(8,12,28,.78);border:1px solid rgba(255,255,255,.2);padding:22px;
+    font:13px/1.7 system-ui,sans-serif;backdrop-filter:blur(6px)}
+  #info h2{font:400 28px Georgia,serif;margin-bottom:8px}
+  #info dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;opacity:.9}
+  #info .btn{margin-top:16px;display:block;text-align:center;padding:11px;
+    background:#fff;color:#0b1330;letter-spacing:.2em;text-transform:uppercase;font-size:11px;pointer-events:auto;text-decoration:none}
+
+  /* ---------- Layer 3: interior ---------- */
+  #L3{background:linear-gradient(#f2b48c,#e49a78 55%,#a56d58)}
+  #room3{position:absolute;inset:0;transform-origin:50% 60%}
+  .sea{position:absolute;left:12%;right:12%;top:8%;height:46%;
+    background:linear-gradient(#26396f,#6d7bb0 60%,#f0a98a);border:10px solid #3a2c28}
+  .sea:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 24.5%,#3a2c28 24.5% 25%)}
+  .floor3{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(#d9a98b,#b9826a)}
+  .rug{position:absolute;left:30%;width:40%;bottom:8%;height:22%;border-radius:50%;background:#f0e3d2;opacity:.9}
+  .sofa3{position:absolute;left:36%;width:28%;bottom:15%;height:16%;border-radius:80px 80px 24px 24px;background:#fff7ec;box-shadow:0 18px 30px rgba(0,0,0,.25)}
+  .table3{position:absolute;left:46%;width:8%;bottom:10%;height:6%;border-radius:50%;background:#e7d4b8;box-shadow:0 12px 20px rgba(0,0,0,.3)}
+  .chair3{position:absolute;bottom:14%;width:7%;height:12%;background:#c7a77f;border-radius:14px}
+  .lamp3{position:absolute;left:14%;bottom:20%;width:2px;height:30%;background:#333}
+  .lamp3:after{content:"";position:absolute;left:-26px;top:-12px;width:54px;height:30px;border-radius:50% 50% 0 0;background:#ffe6b3;box-shadow:0 0 50px 20px rgba(255,220,150,.5)}
+  #caption{position:absolute;left:5vw;bottom:9vh;font:12px system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+  #caption b{display:block;font:400 clamp(30px,4vw,56px) Georgia,serif;letter-spacing:0;text-transform:none;margin-top:6px}
+</style>
+</head>
+<body>
+<nav><b>The Meridian</b><div><span>Residences</span><span>Amenities</span><span>Contact</span></div></nav>
+<div id="tip"></div>
+<div class="hint">Scroll to explore ↓</div>
+
+<div class="track" id="track">
+ <div class="stage">
+
+  <section class="layer" id="L1">
+   <div id="scene">
+     <div class="water"></div><div class="glow"></div>
+     <div id="skyline"></div>
+     <div class="tower" id="tower"></div>
+   </div>
+   <div id="title"><h1>Live above<br>the bay.</h1><p>48 residences. Hover the windows, then scroll to step inside.</p></div>
+  </section>
+
+  <section class="layer" id="L2">
+   <div class="iso-wrap"><div id="plan">
+     <div class="slab"></div>
+     <div class="room" data-n="Living & Kitchen" data-a="1,420 sq ft" style="left:0;top:0;width:290px;height:320px"><em>Living</em>
+        <div class="f sofa" style="left:30px;top:60px;width:110px;height:48px"></div>
+        <div class="f round" style="left:60px;top:130px;width:50px;height:50px"></div>
+        <div class="f dark" style="left:170px;top:210px;width:90px;height:34px"></div></div>
+     <div class="room" data-n="Kitchen" data-a="210 sq ft" style="left:290px;top:0;width:170px;height:150px"><em>Kitchen</em>
+        <div class="f" style="left:20px;top:50px;width:110px;height:34px"></div></div>
+     <div class="room" data-n="Dining" data-a="190 sq ft" style="left:290px;top:150px;width:170px;height:170px"><em>Dining</em>
+        <div class="f dark" style="left:34px;top:50px;width:90px;height:56px"></div></div>
+     <div class="room" data-n="Primary Suite" data-a="320 sq ft" style="left:460px;top:0;width:200px;height:170px"><em>Primary</em>
+        <div class="f" style="left:40px;top:40px;width:100px;height:80px"></div></div>
+     <div class="room" data-n="Bath" data-a="95 sq ft" style="left:460px;top:170px;width:90px;height:150px"><em>Bath</em>
+        <div class="f round" style="left:20px;top:50px;width:40px;height:40px"></div></div>
+     <div class="room" data-n="Guest Room" data-a="180 sq ft" style="left:550px;top:170px;width:110px;height:150px"><em>Guest</em>
+        <div class="f" style="left:20px;top:40px;width:64px;height:60px"></div></div>
+   </div></div>
+   <aside id="info">
+     <small style="letter-spacing:.2em;text-transform:uppercase;opacity:.7">Residence A · Floor 24</small>
+     <h2 id="iname">Living & Kitchen</h2>
+     <dl><dt>Area</dt><dd id="iarea">1,420 sq ft</dd><dt>Bedrooms</dt><dd>3</dd><dt>Baths</dt><dd>3.5</dd><dt>View</dt><dd>Bay · East</dd><dt>From</dt><dd>$4.2M</dd></dl>
+     <a class="btn" href="#">Request details</a>
+   </aside>
+  </section>
+
+  <section class="layer" id="L3">
+   <div id="room3">
+     <div class="sea"></div><div class="floor3"></div><div class="rug"></div>
+     <div class="sofa3"></div><div class="table3"></div>
+     <div class="chair3" style="left:26%"></div><div class="chair3" style="left:67%"></div><div class="lamp3"></div>
+   </div>
+   <div id="caption">Residence A<b>Living &amp; Kitchen</b></div>
+  </section>
+
+ </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(p,a,b)=>clamp((p-a)/(b-a)), ease=t=>t*t*(3-2*t);
+
+// skyline neighbours
+const sk=$('#skyline');
+[[4,22,38],[13,14,30],[22,12,24],[70,13,26],[79,15,34],[89,10,22]].forEach(([l,w,h])=>{
+  const d=document.createElement('div');d.className='bld';d.innerHTML='<i></i>';
+  d.style.cssText=`left:${l}%;width:${w/2}vw;height:${h}vh`;sk.appendChild(d)});
+
+// tower windows
+const ROWS=26, COLS=8, tower=$('#tower');
+tower.style.gridTemplateRows=`repeat(${ROWS},1fr)`;
+const wins=[]; let seed=7; const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+  const w=document.createElement('div');w.className='w'+(rnd()<.14?' lit':'');
+  w.dataset.r=r;w.dataset.c=c;tower.appendChild(w);wins.push(w)}
+const OPEN_ROW=11;
+const tip=$('#tip');
+tower.addEventListener('mousemove',e=>{
+  const w=e.target.closest('.w'); if(!w){tip.style.opacity=0;return}
+  const fl=ROWS-w.dataset.r+20;
+  tip.innerHTML=`<b>Residence ${fl}${'ABCDEFGH'[w.dataset.c]}</b>${w.classList.contains('lit')?'Available · $'+(3.2+fl%7*.3).toFixed(1)+'M':'Sold'}<br>${2+fl%3} bed · ${1100+fl*18} sq ft`;
+  tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';tip.style.opacity=1});
+tower.addEventListener('mouseleave',()=>tip.style.opacity=0);
+
+// isometric info
+document.querySelectorAll('.room').forEach(r=>r.addEventListener('mouseenter',()=>{
+  $('#iname').textContent=r.dataset.n;$('#iarea').textContent=r.dataset.a;
+  document.querySelectorAll('.room').forEach(x=>x.classList.toggle('on',x===r))}));
+
+const L=[$('#L1'),$('#L2'),$('#L3')], scene=$('#scene'), plan=$('#plan'), room3=$('#room3'), title=$('#title');
+function update(){
+  const track=$('#track'), max=track.offsetHeight-innerHeight;
+  const p=clamp(-track.getBoundingClientRect().top/max);
+  // layer 1: zoom into the tower
+  const z=1+ease(seg(p,0,.34))*10.5;
+  scene.style.transform=`scale(${z})`;
+  title.style.opacity=1-seg(p,0,.06)*1.6;
+  // open floor
+  const open=ease(seg(p,.26,.4));
+  wins.forEach(w=>{const r=+w.dataset.r;
+    w.style.setProperty('--gap',r<OPEN_ROW?-open*60:r>OPEN_ROW?open*60:0);w.classList.toggle('open',open>0)});
+  // layer 2: iso plan
+  const a2=seg(p,.4,.48)*(1-seg(p,.72,.8));
+  const s2=.55+ease(seg(p,.4,.74))*.4;
+  plan.style.transform=`rotateX(${58-ease(seg(p,.55,.74))*8}deg) rotateZ(${-38+ease(seg(p,.4,.74))*24}deg) scale(${s2})`;
+  // layer 3: interior
+  const a3=seg(p,.72,.8);
+  room3.style.transform=`scale(${1.35-ease(seg(p,.74,1))*.35})`;
+  L[0].style.opacity=1-seg(p,.34,.44);
+  L[1].style.opacity=a2; L[1].style.pointerEvents=a2>.5?'auto':'none';
+  L[2].style.opacity=a3;
+  tip.style.display=p<.3?'block':'none';
+}
+addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
+</script>
+</body>
+</html>
